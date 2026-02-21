@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blundr – Chess Trainer</title>
+  <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Idiqlat:wght@200;300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== SCREEN 1: Upload ===== -->
+<div id="screen-upload" class="screen">
+  <div class="hero">
+    <div class="logo">♔</div>
+    <h1>Blundr</h1>
+    <p>Mistakes today. Wins tommorow.</p>
+  </div>
+
+  <div class="upload-card">
+    <div id="dropzone" class="dropzone">
+      <div class="dz-icon">📂</div>
+      <h3>Drop PGN files here</h3>
+      <p>or <span class="link-text">click to browse</span></p>
+      <input type="file" id="file-input" accept=".pgn" multiple hidden />
+    </div>
+
+    <div id="file-list" class="file-list hidden"></div>
+
+    <div class="form-group">
+      <label for="player-name">Your username <span class="optional">(optional — helps identify your color)</span></label>
+      <input type="text" id="player-name" class="text-input"
+             placeholder="Chess.com or Lichess username" autocomplete="off" />
+    </div>
+
+    <button id="analyze-btn" class="btn btn-primary" disabled>
+      Analyze My Games
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: Analyzing ===== -->
+<div id="screen-analysis" class="screen hidden">
+  <div class="analysis-card">
+    <div class="chess-spinner">♔</div>
+    <h2>Analyzing Your Games</h2>
+    <div class="progress-wrap">
+      <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+    </div>
+    <p id="analysis-msg" class="analysis-msg">Starting…</p>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: Positions List ===== -->
+<div id="screen-positions" class="screen hidden">
+  <div class="positions-wrap">
+    <h2>Training Positions</h2>
+    <p id="analysis-summary" class="summary-text"></p>
+
+    <div class="elo-row">
+      <span class="elo-label">Opponent strength:</span>
+      <input type="range" id="elo-slider" min="800" max="2800" value="1500" step="50" />
+      <span id="elo-display" class="elo-val">1500</span>
+      <span class="elo-label">ELO</span>
+    </div>
+
+    <div id="positions-list" class="positions-list"></div>
+
+    <button id="more-pgn-btn" class="btn btn-ghost" style="margin-top:1.5rem">
+      ↑ Upload More PGN Files
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: Game ===== -->
+<div id="screen-game" class="screen hidden">
+  <div class="game-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <button id="back-btn" class="btn btn-ghost btn-sm">← Positions</button>
+
+      <div class="info-card">
+        <div class="theme-badge" id="pos-theme"></div>
+        <p id="pos-description" class="pos-desc"></p>
+        <div class="concept-tag" id="pos-concept"></div>
+      </div>
+
+      <div id="status-box" class="status-box">
+        <span id="status-icon">♟</span>
+        <span id="status-msg">Your turn</span>
+      </div>
+
+      <div class="hint-section">
+        <button id="hint-btn" class="btn btn-warning btn-sm">💡 Hint</button>
+        <div id="hint-text" class="hint-bubble hidden"></div>
+      </div>
+
+      <div class="meta-row">
+        <span>vs Stockfish ELO <strong id="elo-shown">1500</strong></span>
+      </div>
+
+      <div class="move-history-card">
+        <div class="mh-header">Move History</div>
+        <div id="move-list" class="move-list"></div>
+      </div>
+
+      <div class="playing-as">
+        You play as <span id="player-color-label" class="color-chip"></span>
+      </div>
+    </aside>
+
+    <!-- Board -->
+    <main class="board-area">
+      <div id="board" class="chess-board"></div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ===== COMPLETION MODAL ===== -->
+<div id="completion-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon">🎉</div>
+    <h2 id="modal-title">Puzzle Complete!</h2>
+    <p id="modal-message"></p>
+    <div class="modal-actions">
+      <button id="next-btn" class="btn btn-primary">Next Puzzle →</button>
+      <button id="retry-btn" class="btn btn-secondary">↺ Try Again</button>
+      <button id="all-btn" class="btn btn-ghost">All Positions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROMOTION MODAL ===== -->
+<div id="promo-modal" class="modal-overlay hidden">
+  <div class="modal-box promo-box">
+    <h3>Promote pawn to:</h3>
+    <div class="promo-choices" id="promo-choices"></div>
+  </div>
+</div>
+
+<!-- Libraries -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

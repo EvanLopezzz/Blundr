@@ -1,0 +1,4 @@
+flask
+python-chess
+google-generativeai
+python-dotenv
